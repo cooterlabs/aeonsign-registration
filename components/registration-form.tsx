@@ -1,0 +1,285 @@
+"use client";
+
+import { useMemo } from "react";
+import { useRouter } from "next/navigation";
+import { Controller, useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import {
+  Button,
+  FieldError,
+  Input,
+  Label,
+  ListBox,
+  ListBoxItem,
+  Select,
+  SelectIndicator,
+  SelectPopover,
+  SelectTrigger,
+  SelectValue,
+  TextField,
+} from "@heroui/react";
+import { registrationSchema, type RegistrationInput } from "@/lib/validation/registration";
+import { COUNTRIES, INDUSTRIES } from "@/lib/registration-options";
+import { DEFAULT_TIMEZONE, TIME_ZONE_OPTIONS, detectTimeZone } from "@/lib/timezones";
+import { formatEventTime } from "@/lib/event";
+
+const BRAND = "#127a66";
+
+function FieldTextInput({
+  label,
+  type = "text",
+  isRequired,
+  error,
+  ...input
+}: {
+  label: string;
+  type?: string;
+  isRequired?: boolean;
+  error?: string;
+} & React.InputHTMLAttributes<HTMLInputElement> & {
+    ref?: React.Ref<HTMLInputElement>;
+  }) {
+  return (
+    <TextField isRequired={isRequired} isInvalid={!!error} className="flex w-full flex-col gap-1.5">
+      <Label className="text-sm font-medium text-neutral-800">{label}</Label>
+      <Input
+        type={type}
+        className="w-full rounded-md border border-neutral-300 bg-white px-3 py-2 text-sm outline-none transition focus:border-[color:var(--brand,#127a66)] focus:ring-2 focus:ring-[color:var(--brand,#127a66)]/25 data-[invalid]:border-red-500"
+        style={{ ["--brand" as string]: BRAND }}
+        {...input}
+      />
+      {error ? <FieldError className="text-xs text-red-600">{error}</FieldError> : null}
+    </TextField>
+  );
+}
+
+function FieldSelect({
+  label,
+  isRequired,
+  error,
+  value,
+  onChange,
+  options,
+  placeholder = "Select an option",
+  description,
+}: {
+  label: string;
+  isRequired?: boolean;
+  error?: string;
+  value: string;
+  onChange: (value: string) => void;
+  options: { key: string; label: string }[];
+  placeholder?: string;
+  description?: string;
+}) {
+  return (
+    <Select
+      isRequired={isRequired}
+      isInvalid={!!error}
+      selectedKey={value || null}
+      onSelectionChange={(key) => onChange(key == null ? "" : String(key))}
+      className="flex w-full flex-col gap-1.5"
+    >
+      <Label className="text-sm font-medium text-neutral-800">{label}</Label>
+      <SelectTrigger
+        className="flex w-full items-center justify-between rounded-md border border-neutral-300 bg-white px-3 py-2 text-sm outline-none transition focus:border-[color:var(--brand,#127a66)] focus:ring-2 focus:ring-[color:var(--brand,#127a66)]/25 data-[invalid]:border-red-500"
+        style={{ ["--brand" as string]: BRAND }}
+      >
+        <SelectValue className="truncate text-left data-[placeholder]:text-neutral-400">
+          {({ defaultChildren, isPlaceholder }) => (isPlaceholder ? placeholder : defaultChildren)}
+        </SelectValue>
+        <SelectIndicator className="ml-2 h-4 w-4 text-neutral-500">
+          <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+            <path
+              fillRule="evenodd"
+              d="M5.23 7.21a.75.75 0 011.06.02L10 11.06l3.71-3.83a.75.75 0 111.08 1.04l-4.25 4.39a.75.75 0 01-1.08 0L5.21 8.27a.75.75 0 01.02-1.06z"
+              clipRule="evenodd"
+            />
+          </svg>
+        </SelectIndicator>
+      </SelectTrigger>
+      <SelectPopover className="z-50 min-w-[--trigger-width] overflow-hidden rounded-md border border-neutral-200 bg-white shadow-lg">
+        <ListBox className="max-h-64 overflow-y-auto p-1 outline-none">
+          {options.map((option) => (
+            <ListBoxItem
+              key={option.key}
+              id={option.key}
+              textValue={option.label}
+              className="cursor-pointer rounded px-3 py-2 text-sm text-neutral-800 outline-none data-[focused]:bg-neutral-100 data-[hovered]:bg-neutral-100 data-[selected]:bg-[color:var(--brand,#127a66)]/10 data-[selected]:font-medium data-[selected]:text-[color:var(--brand,#127a66)]"
+              style={{ ["--brand" as string]: BRAND }}
+            >
+              {option.label}
+            </ListBoxItem>
+          ))}
+        </ListBox>
+      </SelectPopover>
+      {description && !error ? <p className="text-xs text-neutral-500">{description}</p> : null}
+      {error ? <FieldError className="text-xs text-red-600">{error}</FieldError> : null}
+    </Select>
+  );
+}
+
+export function RegistrationForm() {
+  const router = useRouter();
+  const defaultTimezone = useMemo(detectTimeZone, []);
+
+  const {
+    control,
+    register,
+    handleSubmit,
+    watch,
+    setError,
+    formState: { errors, isSubmitting },
+  } = useForm<RegistrationInput>({
+    resolver: zodResolver(registrationSchema),
+    defaultValues: {
+      firstName: "",
+      lastName: "",
+      email: "",
+      country: "",
+      industry: "",
+      phone: "",
+      timezone: defaultTimezone || DEFAULT_TIMEZONE,
+    },
+    mode: "onBlur",
+  });
+
+  const selectedTimezone = watch("timezone") || DEFAULT_TIMEZONE;
+  const localEventTime = useMemo(() => {
+    try {
+      return formatEventTime(selectedTimezone);
+    } catch {
+      return formatEventTime(DEFAULT_TIMEZONE);
+    }
+  }, [selectedTimezone]);
+
+  async function onSubmit(data: RegistrationInput) {
+    try {
+      const response = await fetch("/api/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+      });
+      const payload = await response.json().catch(() => null);
+
+      if (!response.ok) {
+        if (payload?.fieldErrors) {
+          for (const [field, message] of Object.entries(payload.fieldErrors)) {
+            setError(field as keyof RegistrationInput, { message: message as string });
+          }
+          return;
+        }
+        setError("root", {
+          message: payload?.error ?? "Something went wrong on our end. Please try again.",
+        });
+        return;
+      }
+
+      router.push(`/thank-you?sent=${payload.emailSent ? "1" : "0"}&email=${encodeURIComponent(data.email)}`);
+    } catch {
+      setError("root", { message: "Couldn't reach the server. Check your connection and try again." });
+    }
+  }
+
+  return (
+    <form onSubmit={handleSubmit(onSubmit)} className="mt-5 flex flex-col gap-4" noValidate>
+      <FieldTextInput
+        label="First name"
+        isRequired
+        error={errors.firstName?.message}
+        autoComplete="given-name"
+        {...register("firstName")}
+      />
+      <FieldTextInput
+        label="Last name"
+        isRequired
+        error={errors.lastName?.message}
+        autoComplete="family-name"
+        {...register("lastName")}
+      />
+      <FieldTextInput
+        label="Email address"
+        type="email"
+        isRequired
+        error={errors.email?.message}
+        autoComplete="email"
+        {...register("email")}
+      />
+
+      <Controller
+        control={control}
+        name="country"
+        render={({ field }) => (
+          <FieldSelect
+            label="Country / Region"
+            isRequired
+            error={errors.country?.message}
+            value={field.value}
+            onChange={field.onChange}
+            options={COUNTRIES.map((country) => ({ key: country, label: country }))}
+          />
+        )}
+      />
+
+      <Controller
+        control={control}
+        name="industry"
+        render={({ field }) => (
+          <FieldSelect
+            label="Industry"
+            isRequired
+            error={errors.industry?.message}
+            value={field.value}
+            onChange={field.onChange}
+            options={INDUSTRIES.map((industry) => ({ key: industry, label: industry }))}
+          />
+        )}
+      />
+
+      <FieldTextInput
+        label="Phone"
+        type="tel"
+        error={errors.phone?.message}
+        autoComplete="tel"
+        {...register("phone")}
+      />
+
+      <Controller
+        control={control}
+        name="timezone"
+        render={({ field }) => (
+          <FieldSelect
+            label="Timezone"
+            isRequired
+            error={errors.timezone?.message}
+            value={field.value}
+            onChange={field.onChange}
+            options={TIME_ZONE_OPTIONS}
+            description={`Webinar shows as: ${localEventTime}`}
+          />
+        )}
+      />
+
+      {errors.root?.message ? (
+        <div className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+          {errors.root.message}
+        </div>
+      ) : null}
+
+      <p className="mt-2 text-xs text-neutral-500">
+        By clicking Register, you agree to receive event-related communications about this
+        webinar.
+      </p>
+
+      <Button
+        type="submit"
+        isPending={isSubmitting}
+        className="mt-2 w-full rounded-full py-3 font-semibold text-white transition hover:opacity-95"
+        style={{ backgroundColor: BRAND }}
+        size="lg"
+      >
+        {isSubmitting ? "Registering…" : "Register"}
+      </Button>
+    </form>
+  );
+}
