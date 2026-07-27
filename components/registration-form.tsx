@@ -143,6 +143,7 @@ export function RegistrationForm() {
         setError("root", {
           message: payload?.error ?? "Something went wrong on our end. Please try again.",
         });
+        console.log(payload)
         return;
       }
 
