@@ -7,15 +7,14 @@ let transporter: nodemailer.Transporter | undefined;
 
 function getTransporter(): nodemailer.Transporter {
   if (!transporter) {
+    const port = Number(process.env.SMTP_PORT) || 465;
     transporter = nodemailer.createTransport({
-      host: process.env.SMTP_HOST || "smtp.office365.com",
-      port: Number(process.env.SMTP_PORT) || 587,
-      secure: false, // STARTTLS on port 587
+      host: process.env.SMTP_HOST || "smtp.zoho.in",
+      port,
       auth: {
         user: requireEnv("SMTP_USER"),
         pass: requireEnv("SMTP_PASSWORD"),
       },
-      // Fail fast instead of hanging the registration request if SMTP is unreachable.
       connectionTimeout: 10_000,
       greetingTimeout: 10_000,
       socketTimeout: 10_000,

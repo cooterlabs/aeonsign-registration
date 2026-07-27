@@ -1,4 +1,4 @@
-Registration site for the Aeon Sign Live Demo webinar, built with Next.js, HeroUI, react-hook-form + zod, Postgres, and Outlook SMTP.
+Registration site for the Aeon Sign Live Demo webinar, built with Next.js, HeroUI, react-hook-form + zod, Prisma + Neon Postgres, and Zoho SMTP.
 
 ## Setup
 
@@ -20,10 +20,14 @@ Registration site for the Aeon Sign Live Demo webinar, built with Next.js, HeroU
    openssl rand -base64 32
    ```
 
-4. Point `DATABASE_URL` at a Postgres instance. The `registrations` table is created
-   automatically on first use — no migration step needed.
+4. Point `DATABASE_URL` (pooled) and `DIRECT_URL` (unpooled) at your Neon project, then push
+   the schema:
 
-5. Fill in the Outlook SMTP credentials (`SMTP_HOST`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM`).
+   ```bash
+   npx prisma db push
+   ```
+
+5. Fill in the Zoho SMTP credentials (`SMTP_HOST`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM`).
 
 6. Run the dev server:
 
@@ -43,4 +47,5 @@ Registration site for the Aeon Sign Live Demo webinar, built with Next.js, HeroU
 - `app/` — pages and API routes
 - `components/` — client-side form components
 - `lib/` — database, mail, auth, validation, and event constants
+- `prisma/schema.prisma` — database schema (`npx prisma db push` to apply changes)
 - `scripts/` — one-off setup scripts

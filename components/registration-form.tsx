@@ -5,9 +5,7 @@ import { useRouter } from "next/navigation";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
-  Button,
   FieldError,
-  Input,
   Label,
   ListBox,
   ListBoxItem,
@@ -16,42 +14,15 @@ import {
   SelectPopover,
   SelectTrigger,
   SelectValue,
-  TextField,
+  Button,
 } from "@heroui/react";
 import { registrationSchema, type RegistrationInput } from "@/lib/validation/registration";
 import { COUNTRIES, INDUSTRIES } from "@/lib/registration-options";
 import { DEFAULT_TIMEZONE, TIME_ZONE_OPTIONS, detectTimeZone } from "@/lib/timezones";
 import { formatEventTime } from "@/lib/event";
+import { FieldTextInput } from "@/components/form-fields";
 
 const BRAND = "#127a66";
-
-function FieldTextInput({
-  label,
-  type = "text",
-  isRequired,
-  error,
-  ...input
-}: {
-  label: string;
-  type?: string;
-  isRequired?: boolean;
-  error?: string;
-} & React.InputHTMLAttributes<HTMLInputElement> & {
-    ref?: React.Ref<HTMLInputElement>;
-  }) {
-  return (
-    <TextField isRequired={isRequired} isInvalid={!!error} className="flex w-full flex-col gap-1.5">
-      <Label className="text-sm font-medium text-neutral-800">{label}</Label>
-      <Input
-        type={type}
-        className="w-full rounded-md border border-neutral-300 bg-white px-3 py-2 text-sm outline-none transition focus:border-[color:var(--brand,#127a66)] focus:ring-2 focus:ring-[color:var(--brand,#127a66)]/25 data-[invalid]:border-red-500"
-        style={{ ["--brand" as string]: BRAND }}
-        {...input}
-      />
-      {error ? <FieldError className="text-xs text-red-600">{error}</FieldError> : null}
-    </TextField>
-  );
-}
 
 function FieldSelect({
   label,

@@ -1,6 +1,7 @@
 @import "@heroui/react/styles";
 
 :root {
+  color-scheme: light;
   --background: #ffffff;
   --foreground: #171717;
 
@@ -16,13 +17,7 @@
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
+/* This app is light-mode only — do not follow OS/browser dark-mode preference. */
 .dark,
 [data-theme="dark"] {
   --accent: #127a66;
