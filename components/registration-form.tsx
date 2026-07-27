@@ -91,11 +91,18 @@ function FieldSelect({
   );
 }
 
+const CLIENT_LOG_PREFIX = "[CLIENT:REGISTRATION]";
+
 export function RegistrationForm() {
   const router = useRouter();
   const defaultTimezone = useMemo(detectTimeZone, []);
   const [serverError, setServerError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  console.log(`${CLIENT_LOG_PREFIX} Form initialized`, {
+    defaultTimezone,
+    timestamp: new Date().toISOString(),
+  });
 
   const {
     control,
@@ -128,25 +135,73 @@ export function RegistrationForm() {
   }, [selectedTimezone]);
 
   async function onSubmit(data: RegistrationInput) {
+    console.log(`${CLIENT_LOG_PREFIX} Form submit started`, {
+      email: data.email,
+      firstName: data.firstName,
+      lastName: data.lastName,
+      timezone: data.timezone,
+      timestamp: new Date().toISOString(),
+    });
+
     setServerError(null);
     setIsSubmitting(true);
 
-    const result = await registerUser(data);
+    try {
+      console.log(`${CLIENT_LOG_PREFIX} Calling registerUser server action`, {
+        email: data.email,
+        timestamp: new Date().toISOString(),
+      });
 
-    if (!result.ok) {
-      setIsSubmitting(false);
-      if (result.fieldErrors) {
-        for (const [field, message] of Object.entries(result.fieldErrors)) {
-          setError(field as keyof RegistrationInput, { message });
+      const result = await registerUser(data);
+
+      console.log(`${CLIENT_LOG_PREFIX} Server action response received`, {
+        ok: result.ok,
+        hasError: !!result.error,
+        hasFieldErrors: !!result.fieldErrors,
+        timestamp: new Date().toISOString(),
+      });
+
+      if (!result.ok) {
+        console.warn(`${CLIENT_LOG_PREFIX} Registration failed on server`, {
+          error: result.error,
+          fieldErrors: result.fieldErrors,
+          timestamp: new Date().toISOString(),
+        });
+
+        setIsSubmitting(false);
+        if (result.fieldErrors) {
+          console.log(`${CLIENT_LOG_PREFIX} Setting field errors`, {
+            fields: Object.keys(result.fieldErrors),
+            timestamp: new Date().toISOString(),
+          });
+          for (const [field, message] of Object.entries(result.fieldErrors)) {
+            setError(field as keyof RegistrationInput, { message });
+          }
         }
+        if (result.error) {
+          console.log(`${CLIENT_LOG_PREFIX} Setting server error`, {
+            error: result.error,
+            timestamp: new Date().toISOString(),
+          });
+          setServerError(result.error);
+        }
+        return;
       }
-      if (result.error) {
-        setServerError(result.error);
-      }
-      return;
-    }
 
-    router.push(`/thank-you?email=${encodeURIComponent(data.email)}`);
+      console.log(`${CLIENT_LOG_PREFIX} Registration successful, redirecting`, {
+        email: data.email,
+        timestamp: new Date().toISOString(),
+      });
+      router.push(`/thank-you?email=${encodeURIComponent(data.email)}`);
+    } catch (error) {
+      console.error(`${CLIENT_LOG_PREFIX} Unexpected error during submission`, {
+        error: error instanceof Error ? error.message : String(error),
+        stack: error instanceof Error ? error.stack : "",
+        timestamp: new Date().toISOString(),
+      });
+      setIsSubmitting(false);
+      setServerError("An unexpected error occurred. Please try again.");
+    }
   }
 
   return (

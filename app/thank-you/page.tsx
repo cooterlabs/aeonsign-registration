@@ -19,6 +19,12 @@ export default async function ThankYouPage({
   const emailSent = sent !== "0";
   const localTimeLabel = formatEventTime(EVENT.displayTimeZone);
 
+  console.log("[SERVER:THANK-YOU] Page loaded", {
+    email,
+    emailSent,
+    timestamp: new Date().toISOString(),
+  });
+
   return (
     <div className="flex min-h-screen items-center justify-center bg-[oklch(0.98_0_0)] px-4 py-10">
       <ConfettiBurst />

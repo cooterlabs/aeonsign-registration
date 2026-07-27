@@ -48,11 +48,24 @@ export async function insertRegistration(input: {
   timezone: string;
 }): Promise<Registration> {
   try {
+    console.log("[DB] Creating registration", { email: input.email, timestamp: new Date().toISOString() });
     const row = await prisma.registration.create({ data: input });
+    console.log("[DB] Registration created successfully", { id: row.id, email: input.email, timestamp: new Date().toISOString() });
     return toRegistration(row);
   } catch (error) {
-    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
-      throw new DuplicateRegistrationError(input.email);
+    if (error instanceof Prisma.PrismaClientKnownRequestError) {
+      console.error("[DB] Prisma error code P2002 (duplicate)", { email: input.email, code: error.code, timestamp: new Date().toISOString() });
+      if (error.code === "P2002") {
+        throw new DuplicateRegistrationError(input.email);
+      }
+      console.error("[DB] Prisma error", { email: input.email, code: error.code, message: error.message, timestamp: new Date().toISOString() });
+    } else {
+      console.error("[DB] Unexpected database error", {
+        email: input.email,
+        error: error instanceof Error ? error.message : String(error),
+        stack: error instanceof Error ? error.stack : "",
+        timestamp: new Date().toISOString(),
+      });
     }
     throw error;
   }

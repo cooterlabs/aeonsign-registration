@@ -11,11 +11,22 @@ export function buildRegistrationEmail(registration: {
   firstName: string;
   timezone: string;
 }): { subject: string; html: string; text: string } {
-  const easternTime = formatEventTime(EVENT.displayTimeZone);
-  const localTime =
-    registration.timezone === EVENT.displayTimeZone
-      ? null
-      : formatEventTime(registration.timezone);
+  try {
+    console.log("[EMAIL-TEMPLATE] Building email", {
+      firstName: registration.firstName,
+      timezone: registration.timezone,
+      timestamp: new Date().toISOString(),
+    });
+    const easternTime = formatEventTime(EVENT.displayTimeZone);
+    const localTime =
+      registration.timezone === EVENT.displayTimeZone
+        ? null
+        : formatEventTime(registration.timezone);
+    console.log("[EMAIL-TEMPLATE] Formatted times", {
+      easternTime,
+      localTime,
+      timestamp: new Date().toISOString(),
+    });
 
   const subject = `You're registered: ${EVENT.topic}`;
 
@@ -131,7 +142,22 @@ export function buildRegistrationEmail(registration: {
     `Join instructions: ${EVENT.joinInstructionsUrl}`,
   ].join("\n");
 
-  return { subject, html, text };
+    console.log("[EMAIL-TEMPLATE] Email built successfully", {
+      subjectLength: subject.length,
+      htmlLength: html.length,
+      timestamp: new Date().toISOString(),
+    });
+    return { subject, html, text };
+  } catch (error) {
+    console.error("[EMAIL-TEMPLATE] Failed to build email", {
+      firstName: registration.firstName,
+      timezone: registration.timezone,
+      error: error instanceof Error ? error.message : String(error),
+      stack: error instanceof Error ? error.stack : "",
+      timestamp: new Date().toISOString(),
+    });
+    throw error;
+  }
 }
 
 function escapeHtml(value: string): string {
