@@ -7,110 +7,124 @@ function logoUrl(): string {
   return `${appUrl.replace(/\/$/, "")}/logo.png`;
 }
 
+function buildIcs(firstName: string): string {
+  const startTime = new Date("2026-08-07T14:00:00Z"); // 10:00 AM ET
+  const endTime = new Date("2026-08-07T15:30:00Z"); // 11:30 AM ET
+
+  const formatIcsDate = (date: Date) => date.toISOString().replace(/[-:]/g, "").split(".")[0] + "Z";
+
+  return `BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Aeon Sign//NONSGML v1.0//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Aeon Sign Live Demo
+X-WR-TIMEZONE:America/New_York
+BEGIN:VEVENT
+UID:aeon-demo-2026-08-07@aeonsign.com
+DTSTAMP:${formatIcsDate(new Date())}
+DTSTART:${formatIcsDate(startTime)}
+DTEND:${formatIcsDate(endTime)}
+SUMMARY:Aeon Sign Live Demo
+DESCRIPTION:Join the Aeon Sign team for a live walkthrough of modern document management and eSignature solutions.
+LOCATION:${EVENT.zoomJoinUrl}
+URL:${EVENT.zoomJoinUrl}
+ORGANIZER;CN=Aeon Sign:mailto:info@aeonsign.com
+ATTENDEE;CN=${firstName};RSVP=TRUE;ROLE=REQ-PARTICIPANT;PARTSTAT=ACCEPTED:mailto:${firstName}@example.com
+END:VEVENT
+END:VCALENDAR`;
+}
+
 export function buildRegistrationEmail(registration: {
   firstName: string;
+  email: string;
   timezone: string;
-}): { subject: string; html: string; text: string } {
+}): { subject: string; html: string; text: string; ics: string } {
   try {
     console.log("[EMAIL-TEMPLATE] Building email", {
       firstName: registration.firstName,
+      email: registration.email,
       timezone: registration.timezone,
       timestamp: new Date().toISOString(),
     });
-    const easternTime = formatEventTime(EVENT.displayTimeZone);
-    const localTime =
-      registration.timezone === EVENT.displayTimeZone
-        ? null
-        : formatEventTime(registration.timezone);
-    console.log("[EMAIL-TEMPLATE] Formatted times", {
-      easternTime,
-      localTime,
-      timestamp: new Date().toISOString(),
-    });
 
-  const subject = `You're registered: ${EVENT.topic}`;
+    const localTime = formatEventTime(registration.timezone);
+    const subject = `You're registered: ${EVENT.topic}`;
 
-  const html = `
-<!doctype html>
+    const html = `<!DOCTYPE html>
 <html>
-  <body style="margin:0;padding:0;background-color:#f4f5f7;font-family:Arial,Helvetica,sans-serif;">
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#f4f5f7;padding:32px 0;">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  </head>
+  <body style="margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; background-color: #f5f5f5;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color: #f5f5f5; padding: 32px 0;">
       <tr>
         <td align="center">
-          <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="background-color:#ffffff;border-radius:12px;overflow:hidden;">
+          <table role="presentation" width="100%" style="max-width: 600px; background-color: #ffffff; border-radius: 8px; overflow: hidden;">
+            <!-- Header -->
             <tr>
-              <td style="background-color:${BRAND_COLOR};padding:24px 32px;">
-                <img src="${logoUrl()}" alt="Aeon" height="32" style="display:block;" />
+              <td style="padding: 40px 32px; background-color: ${BRAND_COLOR};">
+                <img src="${logoUrl()}" alt="Aeon Sign" height="32" style="display: block; height: 32px; width: auto;">
               </td>
             </tr>
+
+            <!-- Content -->
             <tr>
-              <td style="padding:32px;">
-                <p style="margin:0 0 8px;color:${BRAND_COLOR};font-size:14px;font-weight:bold;letter-spacing:0.04em;text-transform:uppercase;">
-                  Registration confirmed
-                </p>
-                <h1 style="margin:0 0 24px;color:#111827;font-size:22px;">
-                  Hi ${escapeHtml(registration.firstName)}, you're all set for ${escapeHtml(EVENT.topic)}
+              <td style="padding: 40px 32px; color: #111827;">
+                <h1 style="margin: 0 0 8px 0; font-size: 24px; font-weight: bold; color: #111827;">
+                  You're registered!
                 </h1>
+                <p style="margin: 0 0 24px 0; font-size: 15px; color: #666666;">
+                  Hi ${registration.firstName}, thanks for signing up for the Aeon Sign Live Demo.
+                </p>
 
-                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#f4f5f7;border-radius:8px;margin-bottom:24px;">
-                  <tr>
-                    <td style="padding:20px 24px;">
-                      <p style="margin:0 0 4px;color:#6b7280;font-size:12px;text-transform:uppercase;letter-spacing:0.04em;">Topic</p>
-                      <p style="margin:0 0 16px;color:#111827;font-size:16px;font-weight:bold;">${escapeHtml(EVENT.topic)}</p>
-                      <p style="margin:0 0 4px;color:#6b7280;font-size:12px;text-transform:uppercase;letter-spacing:0.04em;">Time</p>
-                      <p style="margin:0;color:#111827;font-size:16px;">${easternTime}</p>
-                      ${
-                        localTime
-                          ? `<p style="margin:4px 0 0;color:#374151;font-size:14px;">Your local time: ${localTime}</p>`
-                          : ""
-                      }
-                    </td>
-                  </tr>
-                </table>
+                <!-- Event Details -->
+                <div style="background-color: #f9fafb; border-left: 4px solid ${BRAND_COLOR}; padding: 16px; margin: 24px 0; border-radius: 4px;">
+                  <p style="margin: 0 0 8px 0; font-size: 12px; font-weight: bold; color: #666666; text-transform: uppercase; letter-spacing: 0.5px;">
+                    Event Details
+                  </p>
+                  <p style="margin: 0 0 4px 0; font-size: 15px; color: #111827;">
+                    <strong>Date & Time:</strong><br>
+                    ${localTime}
+                  </p>
+                  <p style="margin: 8px 0 0 0; font-size: 13px; color: #666666;">
+                    (Aug 7, 2026 at 10:00 AM Eastern Time)
+                  </p>
+                </div>
 
-                <table role="presentation" cellpadding="0" cellspacing="0" style="margin-bottom:24px;">
+                <!-- CTA Button -->
+                <table role="presentation" cellpadding="0" cellspacing="0" style="margin: 32px 0;">
                   <tr>
-                    <td style="border-radius:8px;background-color:${BRAND_COLOR};">
-                      <a href="${EVENT.zoomJoinUrl}" style="display:inline-block;padding:14px 28px;color:#ffffff;font-size:16px;font-weight:bold;text-decoration:none;">
+                    <td align="center">
+                      <a href="${EVENT.zoomJoinUrl}" style="display: inline-block; padding: 12px 32px; background-color: ${BRAND_COLOR}; color: #ffffff; text-decoration: none; border-radius: 6px; font-weight: bold; font-size: 15px;">
                         Join Zoom Meeting
                       </a>
                     </td>
                   </tr>
                 </table>
 
-                <p style="margin:0 0 8px;color:#374151;font-size:14px;">
-                  Meeting chat link: <a href="${EVENT.zoomChatUrl}" style="color:${BRAND_COLOR};">${EVENT.zoomChatUrl}</a>
+                <!-- Meeting Info -->
+                <div style="background-color: #f9fafb; padding: 16px; border-radius: 4px; margin: 24px 0;">
+                  <p style="margin: 0 0 12px 0; font-size: 13px; color: #111827;">
+                    <strong>Meeting ID:</strong> ${EVENT.meetingId}<br>
+                    <strong>Passcode:</strong> ${EVENT.passcode}
+                  </p>
+                </div>
+
+                <!-- Footer -->
+                <p style="margin: 24px 0 0 0; font-size: 13px; color: #666666;">
+                  A calendar invitation has been attached to this email. Add it to your calendar so you don't miss it!
                 </p>
-                <p style="margin:0 0 20px;color:#374151;font-size:14px;">
-                  View meeting insights: <a href="${EVENT.zoomInsightsUrl}" style="color:${BRAND_COLOR};">${EVENT.zoomInsightsUrl}</a>
-                </p>
+              </td>
+            </tr>
 
-                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-top:1px solid #e5e7eb;padding-top:20px;margin-bottom:20px;">
-                  <tr>
-                    <td style="padding-top:20px;">
-                      <p style="margin:0 0 4px;color:#111827;font-size:14px;"><strong>Meeting ID:</strong> ${EVENT.meetingId}</p>
-                      <p style="margin:0 0 16px;color:#111827;font-size:14px;"><strong>Passcode:</strong> ${EVENT.passcode}</p>
-
-                      <p style="margin:0 0 4px;color:#111827;font-size:14px;"><strong>One tap mobile</strong></p>
-                      ${EVENT.oneTapMobile
-                        .map(
-                          (line) =>
-                            `<p style="margin:0 0 4px;color:#374151;font-size:14px;">${escapeHtml(line)}</p>`,
-                        )
-                        .join("")}
-
-                      <p style="margin:16px 0 4px;color:#111827;font-size:14px;"><strong>Join by SIP</strong></p>
-                      <p style="margin:0 0 16px;color:#374151;font-size:14px;">${EVENT.sip}</p>
-
-                      <p style="margin:0;color:#374151;font-size:14px;">
-                        Join instructions: <a href="${EVENT.joinInstructionsUrl}" style="color:${BRAND_COLOR};">${EVENT.joinInstructionsUrl}</a>
-                      </p>
-                    </td>
-                  </tr>
-                </table>
-
-                <p style="margin:0;color:#9ca3af;font-size:12px;">
-                  If you weren't expecting this email, you can safely ignore it.
+            <!-- Footer Section -->
+            <tr>
+              <td style="padding: 24px 32px; border-top: 1px solid #e5e7eb; background-color: #fafafa;">
+                <p style="margin: 0; font-size: 12px; color: #999999; text-align: center;">
+                  Aeon Sign Inc.<br>
+                  <a href="https://aeonsign.com" style="color: ${BRAND_COLOR}; text-decoration: none;">aeonsign.com</a>
                 </p>
               </td>
             </tr>
@@ -121,50 +135,40 @@ export function buildRegistrationEmail(registration: {
   </body>
 </html>`;
 
-  const text = [
-    `You're registered for ${EVENT.topic}`,
-    ``,
-    `Time: ${easternTime}`,
-    ...(localTime ? [`Your local time: ${localTime}`] : []),
-    ``,
-    `Join Zoom Meeting: ${EVENT.zoomJoinUrl}`,
-    `Meeting chat link: ${EVENT.zoomChatUrl}`,
-    `View meeting insights: ${EVENT.zoomInsightsUrl}`,
-    ``,
-    `Meeting ID: ${EVENT.meetingId}`,
-    `Passcode: ${EVENT.passcode}`,
-    ``,
-    `One tap mobile`,
-    ...EVENT.oneTapMobile,
-    ``,
-    `Join by SIP: ${EVENT.sip}`,
-    ``,
-    `Join instructions: ${EVENT.joinInstructionsUrl}`,
-  ].join("\n");
+    const text = `Aeon Sign Live Demo
+
+Hi ${registration.firstName}, thanks for signing up!
+
+EVENT DETAILS
+Date & Time: ${localTime}
+(Aug 7, 2026 at 10:00 AM Eastern Time)
+
+ZOOM MEETING
+Join: ${EVENT.zoomJoinUrl}
+Meeting ID: ${EVENT.meetingId}
+Passcode: ${EVENT.passcode}
+
+A calendar invitation has been attached to this email. Add it to your calendar!
+
+---
+Aeon Sign Inc.
+aeonsign.com`;
+
+    const ics = buildIcs(registration.firstName);
 
     console.log("[EMAIL-TEMPLATE] Email built successfully", {
-      subjectLength: subject.length,
       htmlLength: html.length,
       timestamp: new Date().toISOString(),
     });
-    return { subject, html, text };
+
+    return { subject, html, text, ics };
   } catch (error) {
     console.error("[EMAIL-TEMPLATE] Failed to build email", {
       firstName: registration.firstName,
-      timezone: registration.timezone,
       error: error instanceof Error ? error.message : String(error),
       stack: error instanceof Error ? error.stack : "",
       timestamp: new Date().toISOString(),
     });
     throw error;
   }
-}
-
-function escapeHtml(value: string): string {
-  return value
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
 }
