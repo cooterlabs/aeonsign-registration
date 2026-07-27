@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -21,6 +21,7 @@ import { COUNTRIES, INDUSTRIES } from "@/lib/registration-options";
 import { DEFAULT_TIMEZONE, TIME_ZONE_OPTIONS, detectTimeZone } from "@/lib/timezones";
 import { formatEventTime } from "@/lib/event";
 import { FieldTextInput } from "@/components/form-fields";
+import { registerUser } from "@/app/actions/register";
 
 const BRAND = "#127a66";
 
@@ -93,6 +94,8 @@ function FieldSelect({
 export function RegistrationForm() {
   const router = useRouter();
   const defaultTimezone = useMemo(detectTimeZone, []);
+  const [serverError, setServerError] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const {
     control,
@@ -100,7 +103,7 @@ export function RegistrationForm() {
     handleSubmit,
     watch,
     setError,
-    formState: { errors, isSubmitting },
+    formState: { errors },
   } = useForm<RegistrationInput>({
     resolver: zodResolver(registrationSchema),
     defaultValues: {
@@ -125,36 +128,35 @@ export function RegistrationForm() {
   }, [selectedTimezone]);
 
   async function onSubmit(data: RegistrationInput) {
-    try {
-      const response = await fetch("/api/register", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data),
-      });
-      const payload = await response.json().catch(() => null);
+    setServerError(null);
+    setIsSubmitting(true);
 
-      if (!response.ok) {
-        if (payload?.fieldErrors) {
-          for (const [field, message] of Object.entries(payload.fieldErrors)) {
-            setError(field as keyof RegistrationInput, { message: message as string });
-          }
-          return;
+    const result = await registerUser(data);
+
+    if (!result.ok) {
+      setIsSubmitting(false);
+      if (result.fieldErrors) {
+        for (const [field, message] of Object.entries(result.fieldErrors)) {
+          setError(field as keyof RegistrationInput, { message });
         }
-        setError("root", {
-          message: payload?.error ?? "Something went wrong on our end. Please try again.",
-        });
-        console.log(payload)
-        return;
       }
-
-      router.push(`/thank-you?sent=${payload.emailSent ? "1" : "0"}&email=${encodeURIComponent(data.email)}`);
-    } catch {
-      setError("root", { message: "Couldn't reach the server. Check your connection and try again." });
+      if (result.error) {
+        setServerError(result.error);
+      }
+      return;
     }
+
+    router.push(`/thank-you?email=${encodeURIComponent(data.email)}`);
   }
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="mt-5 flex flex-col gap-4" noValidate>
+      {serverError && (
+        <div className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+          {serverError}
+        </div>
+      )}
+
       <FieldTextInput
         label="First name"
         isRequired
