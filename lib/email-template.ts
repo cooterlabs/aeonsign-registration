@@ -7,9 +7,9 @@ function logoUrl(): string {
   return `${appUrl.replace(/\/$/, "")}/logo.png`;
 }
 
-function buildIcs(firstName: string): string {
-  const startTime = new Date("2026-08-07T14:00:00Z"); // 10:00 AM ET
-  const endTime = new Date("2026-08-07T15:30:00Z"); // 11:30 AM ET
+function buildIcs(firstName: string, email: string): string {
+  const startTime = new Date(EVENT.startUtc);
+  const endTime = new Date(startTime.getTime() + EVENT.durationMinutes * 60_000);
 
   const formatIcsDate = (date: Date) => date.toISOString().replace(/[-:]/g, "").split(".")[0] + "Z";
 
@@ -18,19 +18,19 @@ VERSION:2.0
 PRODID:-//Aeon Sign//NONSGML v1.0//EN
 CALSCALE:GREGORIAN
 METHOD:PUBLISH
-X-WR-CALNAME:Aeon Sign Live Demo
+X-WR-CALNAME:${EVENT.topic}
 X-WR-TIMEZONE:America/New_York
 BEGIN:VEVENT
-UID:aeon-demo-2026-08-07@aeonsign.com
+UID:aeon-demo-${EVENT.meetingId.replace(/\s+/g, "")}@aeonsign.com
 DTSTAMP:${formatIcsDate(new Date())}
 DTSTART:${formatIcsDate(startTime)}
 DTEND:${formatIcsDate(endTime)}
-SUMMARY:Aeon Sign Live Demo
+SUMMARY:${EVENT.topic}
 DESCRIPTION:Join the Aeon Sign team for a live walkthrough of modern document management and eSignature solutions.
 LOCATION:${EVENT.zoomJoinUrl}
 URL:${EVENT.zoomJoinUrl}
 ORGANIZER;CN=Aeon Sign:mailto:info@aeonsign.com
-ATTENDEE;CN=${firstName};RSVP=TRUE;ROLE=REQ-PARTICIPANT;PARTSTAT=ACCEPTED:mailto:${firstName}@example.com
+ATTENDEE;CN=${firstName};RSVP=TRUE;ROLE=REQ-PARTICIPANT;PARTSTAT=ACCEPTED:mailto:${email}
 END:VEVENT
 END:VCALENDAR`;
 }
@@ -49,6 +49,7 @@ export function buildRegistrationEmail(registration: {
     });
 
     const localTime = formatEventTime(registration.timezone);
+    const easternTime = formatEventTime(EVENT.displayTimeZone);
     const subject = `You're registered: ${EVENT.topic}`;
 
     const html = `<!DOCTYPE html>
@@ -89,7 +90,7 @@ export function buildRegistrationEmail(registration: {
                     ${localTime}
                   </p>
                   <p style="margin: 8px 0 0 0; font-size: 13px; color: #666666;">
-                    (Aug 7, 2026 at 10:00 AM Eastern Time)
+                    (${easternTime})
                   </p>
                 </div>
 
@@ -135,13 +136,13 @@ export function buildRegistrationEmail(registration: {
   </body>
 </html>`;
 
-    const text = `Aeon Sign Live Demo
+    const text = `${EVENT.topic}
 
 Hi ${registration.firstName}, thanks for signing up!
 
 EVENT DETAILS
 Date & Time: ${localTime}
-(Aug 7, 2026 at 10:00 AM Eastern Time)
+(${easternTime})
 
 ZOOM MEETING
 Join: ${EVENT.zoomJoinUrl}
@@ -154,7 +155,7 @@ A calendar invitation has been attached to this email. Add it to your calendar!
 Aeon Sign Inc.
 aeonsign.com`;
 
-    const ics = buildIcs(registration.firstName);
+    const ics = buildIcs(registration.firstName, registration.email);
 
     console.log("[EMAIL-TEMPLATE] Email built successfully", {
       htmlLength: html.length,
