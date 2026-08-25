@@ -19,7 +19,7 @@ import {
 import { registrationSchema, type RegistrationInput } from "@/lib/validation/registration";
 import { COUNTRIES, INDUSTRIES } from "@/lib/registration-options";
 import { DEFAULT_TIMEZONE, TIME_ZONE_OPTIONS, detectTimeZone } from "@/lib/timezones";
-import { formatEventTime } from "@/lib/event";
+import { formatEventTime, isRegistrationClosed } from "@/lib/event";
 import { FieldTextInput } from "@/components/form-fields";
 import { registerUser } from "@/app/actions/register";
 
@@ -98,6 +98,7 @@ export function RegistrationForm() {
   const defaultTimezone = useMemo(detectTimeZone, []);
   const [serverError, setServerError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [eventClosed] = useState(() => isRegistrationClosed());
 
   console.log(`${CLIENT_LOG_PREFIX} Form initialized`, {
     defaultTimezone,
@@ -202,6 +203,14 @@ export function RegistrationForm() {
       setIsSubmitting(false);
       setServerError("An unexpected error occurred. Please try again.");
     }
+  }
+
+  if (eventClosed) {
+    return (
+      <div className="mt-5 rounded-md border border-neutral-200 bg-neutral-50 px-3 py-2 text-sm text-neutral-700">
+        Registration is closed — this event has already taken place.
+      </div>
+    );
   }
 
   return (

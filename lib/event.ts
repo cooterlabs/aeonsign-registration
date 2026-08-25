@@ -1,22 +1,28 @@
 export const EVENT = {
-  topic: "Aeon Sign Live Demo",
-  startUtc: "2026-08-07T14:00:00.000Z", // 10:00 AM Eastern (EDT, UTC-4) on Aug 7, 2026
+  topic: "Aeon Sign Demo By Meenal Verma",
+  startUtc: "2026-09-11T17:00:00.000Z", // 1:00 PM Eastern (EDT, UTC-4) on Sep 11, 2026
+  durationMinutes: 90,
   displayTimeZone: "America/New_York",
   zoomJoinUrl:
-    "https://us06web.zoom.us/j/89462619961?pwd=5I8CcUUnNWBcjuFlO9tMQP3QnvJ7Qh.1",
-  zoomChatUrl: "https://us06web.zoom.us/launch/jc/89462619961",
+    "https://us06web.zoom.us/j/84799146169?pwd=7pemEtv6XrlRdVcbHA8tYp07pZy2a7.1",
+  zoomChatUrl: "https://us06web.zoom.us/launch/jc/84799146169",
   zoomInsightsUrl:
-    "https://us06web.zoom.us/launch/edl?muid=20d94ef3-cc7f-4021-b247-67473c43ce7a",
-  meetingId: "894 6261 9961",
-  passcode: "940023",
+    "https://us06web.zoom.us/launch/edl?muid=b9e53311-8e9d-4ac7-9002-a0cc9cedc25a",
+  meetingId: "847 9914 6169",
+  passcode: "057889",
   oneTapMobile: [
-    "+13863475053,,89462619961#,,,,*940023# US",
-    "+15074734847,,89462619961#,,,,*940023# US",
+    "+13092053325,,84799146169#,,,,*057889# US",
+    "+13126266799,,84799146169#,,,,*057889# US (Chicago)",
   ],
-  sip: "89462619961@zoomcrc.com",
+  sip: "84799146169@zoomcrc.com",
   joinInstructionsUrl:
-    "https://us06web.zoom.us/meetings/89462619961/invitations?signature=lEUozGcrG0lutLO8Yr-ywlggFGmG5J0IQrOJVgq9zpA",
+    "https://us06web.zoom.us/meetings/84799146169/invitations?signature=TcmsOO3WMRujy5ic8-6fqUYj1mrsbnGqdrHe7eEMUYk",
 } as const;
+
+/** Registration closes once the event has started — no submissions after that. */
+export function isRegistrationClosed(): boolean {
+  return Date.now() >= new Date(EVENT.startUtc).getTime();
+}
 
 export function formatEventTime(timeZone: string): string {
   return new Intl.DateTimeFormat("en-US", {

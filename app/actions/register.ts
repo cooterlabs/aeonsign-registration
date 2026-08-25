@@ -3,6 +3,7 @@
 import { registrationSchema } from "@/lib/validation/registration";
 import { DuplicateRegistrationError, insertRegistration, markRegistrationEmailSent } from "@/lib/db";
 import { sendRegistrationConfirmationEmail } from "@/lib/mailer";
+import { isRegistrationClosed } from "@/lib/event";
 
 const LOG_PREFIX = "[REGISTER]";
 
@@ -29,6 +30,11 @@ function logInfo(message: string, data?: unknown) {
 export async function registerUser(formData: unknown) {
   try {
     logInfo("Starting registration", { hasFormData: !!formData });
+
+    if (isRegistrationClosed()) {
+      logInfo("Registration attempt after event start, rejecting");
+      return { ok: false, error: "Registration is closed — this event has already taken place." };
+    }
 
     const parsed = registrationSchema.safeParse(formData);
 

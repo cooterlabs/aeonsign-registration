@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 const BRAND = "#127a66";
 
 export default function HomePage() {
-  const { weekday, time } = eventDateBadge(EVENT.displayTimeZone);
+  const { month, day, weekday, time } = eventDateBadge(EVENT.displayTimeZone);
 
   return (
     <div className="min-h-screen bg-[oklch(0.98_0_0)]">
@@ -59,9 +59,9 @@ export default function HomePage() {
                       className="py-1 text-xs font-semibold text-white"
                       style={{ backgroundColor: BRAND }}
                     >
-                      AUG
+                      {month}
                     </div>
-                    <div className="bg-white py-2 text-2xl font-bold text-neutral-900">7</div>
+                    <div className="bg-white py-2 text-2xl font-bold text-neutral-900">{day}</div>
                   </div>
                   <div>
                     <div className="font-semibold text-neutral-900">{weekday}</div>
