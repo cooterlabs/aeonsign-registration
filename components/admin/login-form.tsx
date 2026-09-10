@@ -49,7 +49,7 @@ export function AdminLoginForm() {
         isRequired
         autoFocus
         autoComplete="email"
-        placeholder="admin@aeonsign.com"
+        placeholder="admin@aeonscheduler.com"
       />
 
       <FieldTextInput

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { EVENT } from "@/lib/event";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -13,8 +14,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Aeon Sign Live Demo",
-  description: "Register for the Aeon Sign Live Demo webinar.",
+  title: EVENT.topic,
+  description: `Register for the ${EVENT.topic} webinar.`,
 };
 
 export default function RootLayout({

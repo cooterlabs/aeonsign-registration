@@ -1,4 +1,4 @@
-Registration site for the Aeon Sign Live Demo webinar, built with Next.js, HeroUI, react-hook-form + zod, Prisma + Neon Postgres, and Zoho SMTP.
+Registration site for the Aeon Scheduler Live Demo webinar, built with Next.js, HeroUI, react-hook-form + zod, Prisma + Neon Postgres, and Zoho ZeptoMail SMTP.
 
 ## Setup
 
@@ -27,7 +27,8 @@ Registration site for the Aeon Sign Live Demo webinar, built with Next.js, HeroU
    npx prisma db push
    ```
 
-5. Fill in the Zoho SMTP credentials (`SMTP_HOST`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM`).
+5. Fill in the ZeptoMail SMTP credentials (`SMTP_HOST`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM`) —
+   see the comments in `.env.example`.
 
 6. Run the dev server:
 

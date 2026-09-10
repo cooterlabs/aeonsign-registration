@@ -304,9 +304,15 @@ export function RegistrationForm() {
         </div>
       ) : null}
 
+      <p className="text-sm text-neutral-600">
+        Register now to see how Aeon Scheduler can help your business simplify scheduling,
+        coordinate teams more efficiently, reduce manual planning, and keep meetings, bookings,
+        and resources organized from one platform.
+      </p>
+
       <p className="mt-2 text-xs text-neutral-500">
-        By clicking Register, you agree to receive event-related communications about this
-        webinar.
+        By clicking Register, you agree to receive webinar-related communications and updates
+        from Aeon Scheduler.
       </p>
 
       <Button
@@ -316,7 +322,7 @@ export function RegistrationForm() {
         style={{ backgroundColor: BRAND }}
         size="lg"
       >
-        {isSubmitting ? "Registering…" : "Register"}
+        {isSubmitting ? "Reserving…" : "Reserve Your Spot"}
       </Button>
     </form>
   );

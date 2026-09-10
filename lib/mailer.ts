@@ -10,7 +10,7 @@ function getTransporter(): nodemailer.Transporter {
     try {
       console.log("[MAILER] Reading SMTP configuration from environment");
       const port = Number(process.env.SMTP_PORT) || 587;
-      const host = process.env.SMTP_HOST || "smtp.zoho.com";
+      const host = process.env.SMTP_HOST || "smtp.zeptomail.com";
       console.log("[MAILER] Read port and host", { port, host });
 
       console.log("[MAILER] Attempting to read SMTP_USER");

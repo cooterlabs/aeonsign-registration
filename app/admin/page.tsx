@@ -3,10 +3,11 @@ import { verifySession } from "@/lib/dal";
 import { listRegistrations } from "@/lib/db";
 import { logout } from "@/app/admin/actions";
 import { SubmissionsTable } from "@/components/admin/submissions-table";
+import { EVENT } from "@/lib/event";
 
 export const metadata: Metadata = {
-  title: "Registrations — Aeon Sign Admin",
-  description: "View everyone registered for the Aeon Sign Live Demo.",
+  title: "Registrations — Aeon Scheduler Admin",
+  description: `View everyone registered for the ${EVENT.topic}.`,
 };
 
 export default async function AdminPage() {
@@ -19,7 +20,7 @@ export default async function AdminPage() {
         <div className="overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-black/5">
           <header className="flex items-center justify-between border-b border-black/5 px-8 py-6">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/logo.png" alt="Aeon Sign" className="h-10 w-auto" />
+            <img src="/logo.svg" alt="Aeon Scheduler" className="h-10 w-auto" />
             <form action={logout}>
               <button
                 type="submit"
@@ -34,7 +35,7 @@ export default async function AdminPage() {
             <h1 className="text-xl font-bold text-neutral-900">Registrations</h1>
             <p className="mt-1 text-sm text-neutral-600">
               {registrations.length} {registrations.length === 1 ? "person" : "people"} registered
-              for the Aeon Sign Live Demo
+              for the {EVENT.topic}
             </p>
 
             <div className="mt-6">

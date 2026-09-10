@@ -4,7 +4,7 @@ const BRAND_COLOR = "#127a66";
 
 function logoUrl(): string {
   const appUrl = process.env.APP_URL || "http://localhost:3000";
-  return `${appUrl.replace(/\/$/, "")}/logo.png`;
+  return `${appUrl.replace(/\/$/, "")}/logo.svg`;
 }
 
 function buildIcs(firstName: string, email: string): string {
@@ -15,21 +15,21 @@ function buildIcs(firstName: string, email: string): string {
 
   return `BEGIN:VCALENDAR
 VERSION:2.0
-PRODID:-//Aeon Sign//NONSGML v1.0//EN
+PRODID:-//Aeon Scheduler//NONSGML v1.0//EN
 CALSCALE:GREGORIAN
 METHOD:PUBLISH
 X-WR-CALNAME:${EVENT.topic}
 X-WR-TIMEZONE:America/New_York
 BEGIN:VEVENT
-UID:aeon-demo-${EVENT.meetingId.replace(/\s+/g, "")}@aeonsign.com
+UID:aeon-demo-${EVENT.meetingId.replace(/\s+/g, "")}@aeonscheduler.com
 DTSTAMP:${formatIcsDate(new Date())}
 DTSTART:${formatIcsDate(startTime)}
 DTEND:${formatIcsDate(endTime)}
 SUMMARY:${EVENT.topic}
-DESCRIPTION:Join the Aeon Sign team for a live walkthrough of modern document management and eSignature solutions.
+DESCRIPTION:Join the Aeon Scheduler team for a live product demonstration on simplifying scheduling\, bookings\, and team coordination.
 LOCATION:${EVENT.zoomJoinUrl}
 URL:${EVENT.zoomJoinUrl}
-ORGANIZER;CN=Aeon Sign:mailto:info@aeonsign.com
+ORGANIZER;CN=Aeon Scheduler:mailto:info@aeonscheduler.com
 ATTENDEE;CN=${firstName};RSVP=TRUE;ROLE=REQ-PARTICIPANT;PARTSTAT=ACCEPTED:mailto:${email}
 END:VEVENT
 END:VCALENDAR`;
@@ -66,7 +66,7 @@ export function buildRegistrationEmail(registration: {
             <!-- Header -->
             <tr>
               <td style="padding: 40px 32px; background-color: ${BRAND_COLOR};">
-                <img src="${logoUrl()}" alt="Aeon Sign" height="32" style="display: block; height: 32px; width: auto;">
+                <img src="${logoUrl()}" alt="Aeon Scheduler" height="32" style="display: block; height: 32px; width: auto;">
               </td>
             </tr>
 
@@ -77,7 +77,7 @@ export function buildRegistrationEmail(registration: {
                   You're registered!
                 </h1>
                 <p style="margin: 0 0 24px 0; font-size: 15px; color: #666666;">
-                  Hi ${registration.firstName}, thanks for signing up for the Aeon Sign Live Demo.
+                  Hi ${registration.firstName}, thanks for signing up for the ${EVENT.topic}.
                 </p>
 
                 <!-- Event Details -->
@@ -125,7 +125,7 @@ export function buildRegistrationEmail(registration: {
               <td style="padding: 24px 32px; border-top: 1px solid #e5e7eb; background-color: #fafafa;">
                 <p style="margin: 0; font-size: 12px; color: #999999; text-align: center;">
                   Aeon Sign Inc.<br>
-                  <a href="https://aeonsign.com" style="color: ${BRAND_COLOR}; text-decoration: none;">aeonsign.com</a>
+                  <a href="https://aeonscheduler.com" style="color: ${BRAND_COLOR}; text-decoration: none;">aeonscheduler.com</a>
                 </p>
               </td>
             </tr>
@@ -153,7 +153,7 @@ A calendar invitation has been attached to this email. Add it to your calendar!
 
 ---
 Aeon Sign Inc.
-aeonsign.com`;
+aeonscheduler.com`;
 
     const ics = buildIcs(registration.firstName, registration.email);
 
